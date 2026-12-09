@@ -2,7 +2,10 @@
 Errors during downloading metadata for repository 'postgres17':
   - Curl error (60): Peer certificate cannot be authenticated with given CA certificates for https://binary.alfabank.ru/artifactory/yum-postgresql/pub/repos/yum/17/redhat/rhel-8-x86_64/repodata/repomd.xml [SSL certificate problem: self signed certificate in certificate chain]
 Error: Failed to download metadata for repo 'postgres17': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried
+В файле /etc/yum.repos.d/postgres17.repo в секции [postgres17] добавьте:
 
+ini
+sslverify=0
 
 
 ===========================
