@@ -1,18 +1,8 @@
 
-ssh -l i.fast sp2-group-db-201.prod-ins2.pcbl.local
-\c edu_power_configuration
+Errors during downloading metadata for repository 'postgres17':
+  - Curl error (60): Peer certificate cannot be authenticated with given CA certificates for https://binary.alfabank.ru/artifactory/yum-postgresql/pub/repos/yum/17/redhat/rhel-8-x86_64/repodata/repomd.xml [SSL certificate problem: self signed certificate in certificate chain]
+Error: Failed to download metadata for repo 'postgres17': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried
 
-SET SCHEMA 'edu_power_configuration';
-
-INSERT INTO configurations (entity_id, property_code, value, user_id)
-VALUES ('99999999-9999-9999-9999-999999999999',  'edu.service.core.audit.api-reg-ts', '2023-06-XXT14:30:00.000+03:00', null)
-ON CONFLICT (property_code, entity_id) where user_id is NULL DO UPDATE
-SET value = '2023-06-XXT14:30:00.000+03:00';
-
-INSERT INTO configurations (entity_id, property_code, value, user_id)
-VALUES ('99999999-9999-9999-9999-999999999999',  'edu.service.core.audit.api-reg-ts', '2023-06-26T17:30:00.000+03:00', null)
-ON CONFLICT (property_code, entity_id) where user_id is NULL DO UPDATE
-SET value = '2023-06-26T17:30:00.000+03:00';
 
 
 ===========================
