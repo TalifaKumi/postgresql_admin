@@ -8,6 +8,24 @@ ini
 sslverify=0
 
 
+Dec 11 02:19:02 vsfabkprocdbn1 vip-manager[1481]: 2026-12-11T02:19:02.802+0300#011#033[34mINFO#033[0m#011IP address 10.230.88.177/24 is up, must be up
+Dec 11 02:19:12 vsfabkprocdbn1 vip-manager[1481]: 2026-12-11T02:19:12.810+0300#011#033[34mINFO#033[0m#011IP address 10.230.88.177/24 is up, must be up
+Dec 11 02:19:16 vsfabkprocdbn1 systemd[1]: systemd-hostnamed.service: Succeeded.
+Dec 11 02:19:22 vsfabkprocdbn1 vip-manager[1481]: 2026-12-11T02:19:22.810+0300#011#033[34mINFO#033[0m#011IP address 10.230.88.177/24 is up, must be up
+Dec 11 02:19:23 vsfabkprocdbn1 etcd[1477]: {"level":"warn","ts":"2026-12-11T02:19:23.736+0300","caller":"etcdserver/util.go:123","msg":"failed to apply request","took
+":"101.867µs","request":"header:<ID:16860529103838167840 > lease_revoke:<id:5567a1e3885c9170>","response":"size:29","error":"lease not found"}
+Dec 11 02:19:27 vsfabkprocdbn1 patroni[1410280]: 2026-12-11 02:19:27.957 MSK [1410280] LOG:  Auto detecting pg_stat_kcache.linux_hz parameter...
+Dec 11 02:19:27 vsfabkprocdbn1 patroni[1410280]: 2026-12-11 02:19:27.957 MSK [1410280] LOG:  pg_stat_kcache.linux_hz is set to 1000000
+Dec 11 02:19:27 vsfabkprocdbn1 systemd[1]: Starting SSSD Kerberos Cache Manager...
+Dec 11 02:19:27 vsfabkprocdbn1 systemd[1]: Started SSSD Kerberos Cache Manager.
+Dec 11 02:19:27 vsfabkprocdbn1 sssd_kcm[1410283]: Starting up
+Dec 11 02:19:27 vsfabkprocdbn1 patroni[1410281]: localhost:5432 - no response
+Dec 11 02:19:28 vsfabkprocdbn1 patroni[1410280]: 2026-12-11 02:19:28.016 MSK [1410280] LOG:  redirecting log output to logging collector process
+Dec 11 02:19:28 vsfabkprocdbn1 patroni[1410280]: 2026-12-11 02:19:28.016 MSK [1410280] HINT:  Future log output will appear in directory "log".
+Dec 11 02:19:28 vsfabkprocdbn1 telegraf[1476]: 2026-12-10T23:19:28Z E! [outputs.influxdb] When writing to [http://influxdbm1:8086]: failed doing req: Post "http://inf
+luxdbm1:8086/write?db=telegraf": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+
+
 ===========================
 	
 1) ФФ edu.service.core.audit.old-api-reg в значение 0
