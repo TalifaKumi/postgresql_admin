@@ -7,6 +7,22 @@ Error: Failed to download metadata for repo 'postgres17': Cannot download repomd
 ini
 sslverify=0
 
+SELECT DISTINCT member_set.param_1_value
+        FROM dwh.sets_motivationfilter_shist member_set
+        JOIN dwh.motivindicatoraddinfo_shist member_row
+            ON member_row.motivindicator_uk = member_set.motivindicator_uk
+        WHERE member_set.filtertype_ccode = 'SFA_SALESEARCH_RB'
+            AND member_set.deleted_flag = 'N'
+            AND member_set.effective_from <= ‘2026-12-11’
+            AND member_set.effective_to > ‘2026-12-11’
+            AND member_set.param_1_value IS NOT NULL
+            AND member_row.src_ccode = KPI130DSA_P_1_BRP
+SQL Error [42601]: ERROR: trailing junk after numeric literal at or near "11’"
+  Позиция: 399
+
+
+Позиция ошибки: line: 7 pos: 398
+
 
 Dec 11 02:19:02 vsfabkprocdbn1 vip-manager[1481]: 2026-12-11T02:19:02.802+0300#011#033[34mINFO#033[0m#011IP address 10.230.88.177/24 is up, must be up
 Dec 11 02:19:12 vsfabkprocdbn1 vip-manager[1481]: 2026-12-11T02:19:12.810+0300#011#033[34mINFO#033[0m#011IP address 10.230.88.177/24 is up, must be up
