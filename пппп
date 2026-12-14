@@ -1,3 +1,9 @@
+Это кратковременная потеря доступа к DCS (etcd) с 02:19:19 по 02:19:26. Patroni, будучи лидером, не смог достучаться ни до одного из трёх etcd-узлов, поэтому демотировал себя, чтобы исключить split-brain. После восстановления DCS он снова стал лидером, так как session lock ещё не истёк. Кластер на реплику не переключался, но был краткий перерыв в работе PostgreSQL — Patroni перезапустил postgres в рамках demote/promote (postmaster pid=1410280).
+
+Это не потеря данных и не split-brain, но сигнал о проблеме с etcd или сетью до etcd, которую стоит проверить.
+
+
+
 2026-12-11 02:19:06,689 INFO: no action. I am (vsfabkprocdbn1), the leader with the lock
 2026-12-11 02:19:16,556 INFO: Lock owner: vsfabkprocdbn1; I am vsfabkprocdbn1
 2026-12-11 02:19:19,932 ERROR: Request to server http://10.230.88.164:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.164', port=2379): Read timed out. (read timeout=3.333192422365149)",)
