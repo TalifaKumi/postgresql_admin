@@ -1,5 +1,10 @@
-Dec 11 02:19:23 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"warn","ts":"2026-12-11T02:19:23.736+0300","caller":"etcdserver/util.go:123","msg":"failed to apply request","took":"
-101.867µs","request":"header:<ID:16860529103838167840 > lease_revoke:<id:5567a1e3885c9170>","response":"size:29","error":"lease not found"}
+Dec 11 02:12:20 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"info","ts":"2026-12-11T02:12:20.144+0300","caller":"mvcc/kvstore_compaction.go:57","msg":"finished scheduled compaction","compact-revision":
+8649638,"took":"132.549µs"}
+Dec 11 02:19:23 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"warn","ts":"2026-12-11T02:19:23.736+0300","caller":"etcdserver/util.go:123","msg":"failed to apply request","took":"101.867µs","request":"he
+ader:<ID:16860529103838167840 > lease_revoke:<id:5567a1e3885c9170>","response":"size:29","error":"lease not found"}
+Dec 11 02:22:27 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"info","ts":"2026-12-11T02:22:27.862+0300","caller":"mvcc/index.go:214","msg":"compact tree index","revision":8649878}
+Dec 11 02:22:27 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"info","ts":"2026-12-11T02:22:27.862+0300","caller":"mvcc/kvstore_compaction.go:57","msg":"finished scheduled compaction","compact-revision":
+8649878,"took":"133.346µs"}
 
 
 
