@@ -1,45 +1,26 @@
-2026-12-11 02:10:04,250 WARNING: Traceback (most recent call last):
-  File "/usr/lib64/python3.6/socketserver.py", line 654, in process_request_thread
-    self.finish_request(request, client_address)
-  File "/usr/lib64/python3.6/socketserver.py", line 364, in finish_request
-    self.RequestHandlerClass(request, client_address, self)
-  File "/usr/local/lib/python3.6/site-packages/patroni/api.py", line 117, in __init__
-    super(RestApiHandler, self).__init__(request, client_address, server)
-  File "/usr/lib64/python3.6/socketserver.py", line 724, in __init__
-    self.handle()
-  File "/usr/lib64/python3.6/http/server.py", line 425, in handle
-    self.handle_one_request()
-  File "/usr/local/lib/python3.6/site-packages/patroni/api.py", line 1380, in handle_one_request
-    BaseHTTPRequestHandler.handle_one_request(self)
-  File "/usr/lib64/python3.6/http/server.py", line 413, in handle_one_request
-    method()
-  File "/usr/local/lib/python3.6/site-packages/patroni/api.py", line 403, in do_GET
-    self._write_status_response(status_code, response)
-  File "/usr/local/lib/python3.6/site-packages/patroni/api.py", line 233, in _write_status_response
-    self._write_json_response(status_code, response)
-  File "/usr/local/lib/python3.6/site-packages/patroni/api.py", line 179, in _write_json_response
-    self.write_response(status_code, json.dumps(response, default=str), content_type='application/json')
-  File "/usr/local/lib/python3.6/site-packages/patroni/api.py", line 169, in write_response
-    self.wfile.write(body.encode('utf-8'))
-  File "/usr/lib64/python3.6/socketserver.py", line 803, in write
-    self._sock.sendall(b)
-ConnectionResetError: [Errno 104] Connection reset by peer
-
-
-
-
-
-
-
-
-Dec 11 02:12:20 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"info","ts":"2026-12-11T02:12:20.144+0300","caller":"mvcc/kvstore_compaction.go:57","msg":"finished scheduled compaction","compact-revision":
-8649638,"took":"132.549µs"}
-Dec 11 02:19:23 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"warn","ts":"2026-12-11T02:19:23.736+0300","caller":"etcdserver/util.go:123","msg":"failed to apply request","took":"101.867µs","request":"he
-ader:<ID:16860529103838167840 > lease_revoke:<id:5567a1e3885c9170>","response":"size:29","error":"lease not found"}
-Dec 11 02:22:27 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"info","ts":"2026-12-11T02:22:27.862+0300","caller":"mvcc/index.go:214","msg":"compact tree index","revision":8649878}
-Dec 11 02:22:27 vsfabkprocdbn1.moscow.alfaintra.net etcd[1477]: {"level":"info","ts":"2026-12-11T02:22:27.862+0300","caller":"mvcc/kvstore_compaction.go:57","msg":"finished scheduled compaction","compact-revision":
-8649878,"took":"133.346µs"}
-
+2026-12-11 02:19:06,689 INFO: no action. I am (vsfabkprocdbn1), the leader with the lock
+2026-12-11 02:19:16,556 INFO: Lock owner: vsfabkprocdbn1; I am vsfabkprocdbn1
+2026-12-11 02:19:19,932 ERROR: Request to server http://10.230.88.164:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.164', port=2379): Read timed out. (read timeout=3.333192422365149)",)
+2026-12-11 02:19:19,939 INFO: Reconnection allowed, looking for another server.
+2026-12-11 02:19:19,939 INFO: Retrying on http://10.230.88.166:2379
+2026-12-11 02:19:23,296 ERROR: Request to server http://10.230.88.166:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.166', port=2379): Read timed out. (read timeout=3.324741393638154)",)
+2026-12-11 02:19:23,296 INFO: Reconnection allowed, looking for another server.
+2026-12-11 02:19:23,296 INFO: Retrying on http://10.230.88.165:2379
+2026-12-11 02:19:26,631 ERROR: Request to server http://10.230.88.165:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.165', port=2379): Read timed out. (read timeout=3.3326047024068735)",)
+2026-12-11 02:19:26,631 INFO: Reconnection allowed, looking for another server.
+2026-12-11 02:19:26,670 ERROR: Error communicating with DCS
+2026-12-11 02:19:26,710 INFO: demoting self because DCS is not accessible and I was a leader
+2026-12-11 02:19:26,729 INFO: Demoting self (offline)
+2026-12-11 02:19:26,677 ERROR: watchprefix failed: ProtocolError("Connection broken: InvalidChunkLength(got length b'', 0 bytes read)", InvalidChunkLength(got length b'', 0 bytes read))
+2026-12-11 02:19:27,560 INFO: closed patroni connections to postgres
+2026-12-11 02:19:26,727 INFO: Lock owner: vsfabkprocdbn1; I am vsfabkprocdbn1
+2026-12-11 02:19:27,912 INFO: updated leader lock during demoting self because DCS is not accessible and I was a leader
+2026-12-11 02:19:27,967 INFO: postmaster pid=1410280
+2026-12-11 02:19:28,538 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-11 02:19:28,564 INFO: establishing a new patroni restapi connection to postgres
+2026-12-11 02:19:36,712 INFO: Lock owner: vsfabkprocdbn1; I am vsfabkprocdbn1
+2026-12-11 02:19:36,854 INFO: promoted self to leader because I had the session lock
+2026-12-11 02:19:38,055 INFO: no action. I am (vsfabkprocdbn1), the leader with the lock
 
 
 
