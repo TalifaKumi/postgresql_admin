@@ -1,21 +1,181 @@
-Dec 11 02:19:23 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:23.727+0300","caller":"etcdserver/server.go:1138","msg":"failed to revoke lease","lease-id":"5567a1e3885c9170","error":"etcdserver: request timed out"}
-Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:27.858+0300","caller":"etcdserver/util.go:166","msg":"apply request took too long","took":"21.215258704s","expected-duration":"100ms","prefix":"","request":"header:<ID:6154065414442996644 > put:<key:\"/db/bp/status\" value_size:195 >","response":"size:7"}
-Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:27.858+0300","caller":"etcdserver/util.go:123","msg":"failed to apply request","took":"25.688µs","request":"header:<ID:16860529103838167840 > lease_revoke:<id:5567a1e3885c9170>","response":"size:30","error":"lease not found"}
-Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"info","ts":"2026-12-11T02:19:27.858+0300","caller":"traceutil/trace.go:171","msg":"trace[1574553448] linearizableReadLoop","detail":"{readStateIndex:8772952; appliedIndex:8772948; }","duration":"6.821880828s","start":"2026-12-11T02:19:21.036+0300","end":"2026-12-11T02:19:27.858+0300","steps":["trace[1574553448] 'read index received'  (duration: 664.002µs)","trace[1574553448] 'applied index is now lower than readState.Index'  (duration: 6.821215743s)"],"step_count":2}
-Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:27.858+0300","caller":"etcdserver/util.go:166","msg":"apply request took too long","took":"6.821957341s","expected-duration":"100ms","prefix":"read-only range ","request":"limit:1 keys_only:true ","response":"range_response_count:0 size:7"}
-Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"info","ts":"2026-12-11T02:19:27.858+0300","caller":"traceutil/trace.go:171","msg":"trace[1049140154] range","detail":"{range_begin:; range_end:; response_count:0; response_revision:8650067; }","duration":"6.82201106s","start":"2026-12-11T02:19:21.036+0300","end":"2026-12-11T02:19:27.858+0300","steps":["trace[1049140154] 'agreement among raft nodes before linearized reading'  (duration: 6.821945831s)"],"step_count":1}
-Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:27.858+0300","caller":"etcdserver/server.go:1138","msg":"failed to revoke lease","lease-id":"5567a1e3885c9170","error":"lease not found"}
+Главный вывод
+Эта нода etcd (vsfabkprocdbn2) показывает ту же проблему, что и Patroni, но с другой стороны — etcd сам не успевал применять записи Raft. Это и есть корневая причина инцидента 02:19: apply request took too long — 21.2 секунды и 6.8 секунды вместо ожидаемых 100 мс. Patroni лишь отработал следствие: его таймаут 3.3 с на чтение из etcd истёк, пока etcd «догонял» Raft-журнал.
 
-2026-12-11 02:19:10,026 ERROR: Request to server http://10.230.88.164:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.164', port=2379): Read timed out. (read timeout=3.333195457312589)",)
-2026-12-11 02:19:10,026 INFO: Retrying on http://10.230.88.166:2379
-2026-12-11 02:19:13,364 ERROR: Request to server http://10.230.88.166:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.166', port=2379): Read timed out. (read timeout=3.3327595233762017)",)
-2026-12-11 02:19:13,364 INFO: Retrying on http://10.230.88.165:2379
-2026-12-11 02:19:16,702 ERROR: Request to server http://10.230.88.165:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.165', port=2379): Read timed out. (read timeout=3.3326566692752144)",)
-2026-12-11 02:19:20,172 ERROR: Request to server http://10.230.88.164:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.164', port=2379): Read timed out. (read timeout=3.3324738134009144)",)
-2026-12-11 02:19:20,172 INFO: Retrying on http://10.230.88.165:2379
-2026-12-11 02:19:23,510 ERROR: Request to server http://10.230.88.165:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.165', port=2379): Read timed out. (read timeout=3.3326422351722917)",)
-2026-12-11 02:19:23,510 INFO: Retrying on http://10.230.88.166:2379
-2026-12-11 02:19:26,847 ERROR: Request to server http://10.230.88.166:2379 failed: ReadTimeoutError("HTTPConnectionPool(host='10.230.88.166', port=2379): Read timed out. (read timeout=3.332903132385885)",)
+Разбор ключевых строк
+1. 02:19:23.727 — etcd сам получил таймаут на revoke lease
+text
+"msg":"failed to revoke lease","lease-id":"5567a1e3885c9170","error":"etcdserver: request timed out"
+Это не Patroni не дождался, а сам etcd не смог выполнить операцию lease revoke в отведённое время. Тот самый lease 5567a1e3885c9170, который в логе Patroni и в логе первой ноды фигурировал как lease not found. Здесь он ещё существует, но операция над ним зависла по таймауту.
+
+2. 02:19:27.858 — apply request took too long 21.2 секунды
+text
+"msg":"apply request took too long","took":"21.215258704s",
+"expected-duration":"100ms",
+"request":"put:<key:\"/db/bp/status\" value_size:195 >"
+Это самое важное сообщение. etcd должен применять запись за ~100 мс, а применил за 21.2 секунды. Это в ~200 раз медленнее нормы. Именно в этом окне (02:19:06 → 02:19:27) и «застряли» все запросы Patroni к etcd, включая чтение lock'а.
+
+3. 02:19:27.858 — lag по applied index 6.8 секунды
+text
+"trace[1574553448] linearizableReadLoop",
+"detail":"{readStateIndex:8772952; appliedIndex:8772948; }",
+"duration":"6.821880828s",
+"steps":["'read index received' (664µs)",
+         "'applied index is now lower than readState.Index' (6.821s)"]
+Расшифровка:
+
+readStateIndex: 8772952 — Raft уже «прочитал» (получил кворум) ревизию 8772952.
+
+appliedIndex: 8772948 — но локально применено только до 8772948, на 4 записи отставание.
+
+4 записи Raft применялись 6.82 секунды. В здоровом etcd 4 записи применяются за микросекунды.
+
+Фраза 'applied index is now lower than readState.Index' — это как раз про то, что нода не успевает за Raft-журналом. Пока она догоняет, все linearizable чтения (а Patroni читает lock именно так) блокируются и в итоге истекают по таймауту.
+
+4. 02:19:27.858 — apply request took too long для read-only range 6.8 секунды
+text
+"took":"6.821957341s","expected-duration":"100ms",
+"prefix":"read-only range "
+Тот же lag, но уже на чтении. Подтверждает, что проблема не в конкретной операции, а в общей производительности etcd-ноды.
+
+5. 02:19:27.858 — lease not found (повторно)
+Тот же lease 5567a1e3885c9170, что и в логе первой ноды и Patroni. Здесь — уже как следствие: пока etcd «догонял», lease успел истечь/быть отозван на других нодах, и повторная попытка revoke получила not found. Это не причина, а побочный эффект.
+
+Что это означает вместе с логом Patroni
+Сложите хронологию из двух логов:
+
+Время	Patroni (vsfabkprocdbn1)	etcd (vsfabkprocdbn2)
+02:19:06	no action. leader with the lock	—
+02:19:16	Lock owner: vsfabkprocdbn1	—
+02:19:19	ReadTimeoutError на .164 (3.3 с)	—
+02:19:21	—	linearizableReadLoop стартует
+02:19:23	ReadTimeoutError на .166	failed to revoke lease: request timed out
+02:19:23	Retrying on .165	—
+02:19:26	ReadTimeoutError на .165	—
+02:19:26	demoting self because DCS is not accessible	—
+02:19:27	updated leader lock during demoting	apply request took too long: 21.2s
+02:19:27	postmaster pid=1410280	applied index is now lower than readState.Index (6.82 с)
+02:19:27	—	apply request took too long: 6.82s (range)
+02:19:27	—	lease not found
+02:19:36	promoted self to leader because I had the session lock	—
+02:19:38	no action. leader with the lock	—
+Картина складывается: etcd-нода (и, судя по таймаутам Patroni ко всем трём адресам, вероятно, все три) с ~02:19:06 по ~02:19:27 не успевала применять Raft-записи. Патroni, читая lock через linearizable read, упирался в блокировку applied index lag и получал ReadTimeoutError через свои 3.3 с. После восстановления etcd Patroni вернул лидерство.
+
+Возможные причины apply request took too long
+Это классический симптом деградации etcd. Основные кандидаты:
+
+Диск (fsync) — самая частая причина.
+etcd пишет WAL с fsync на каждую запись. Если диск «тормозит» (медленный HDD, перегруженный RAID, проблема с гипервизором), apply растягивается до секунд. Признак — высокий await/%util в iostat, slow fdatasync в логах etcd.
+
+CPU starvation.
+Если etcd-нода делит CPU с другими тяжёлыми процессами (PostgreSQL, Patroni, мониторинг, бэкапы), ему не хватает тактов на обработку Raft.
+
+Большой backlog Raft / snapshot.
+Если нода долго была в отставании (например, после сетевого сбоя, перезапуска или паузы), она копит записи и потом «разгребает» их — apply может занимать десятки секунд. Сюда же — применение snapshot (он блокирует apply надолго).
+
+Defrag / compaction.
+Если параллельно шёл defrag (он блокирует запись) или тяжёлая компакция — apply временно деградирует. Но в логах finished scheduled compaction в это время нет (была в 02:12 и 02:22), так что вероятность ниже.
+
+Сеть / кворум.
+Если одна из etcd-нод отвалилась, оставшиеся две должны подтверждать запись кворумом. При сетевой деградации (потери, задержки) Raft-запись ждёт подтверждения — и apply растягивается. То, что Patroni получил таймауты по всем трём адресам (.164, .166, .165), указывает, что проблема была не на одной ноде, а общая — сеть или общий ресурс.
+
+Проблема на уровне гипервизора / хранилища.
+Если все три etcd-ноды — ВМ на одном гипервизоре или используют общее хранилище (SAN/NFS) — один сбой I/O бьёт по всем сразу.
+
+Что проверить (приоритетно)
+1. Диск и fsync на etcd-нодах
+bash
+# Загрузка диска и задержки
+iostat -xz 1 5
+
+# Ищем в логах etcd "slow fdatasync" / "failed to write" / "snapshot"
+sudo journalctl -u etcd --since "2026-12-11 02:18:00" --until "2026-12-11 02:23:00" \
+  | grep -Ei "fdatasync|snapshot|defrag|disk|io error|slow"
+
+# Проверить, не было ли snapshot apply
+sudo journalctl -u etcd --since "2026-12-11 02:00:00" --until "2026-12-11 02:30:00" \
+  | grep -Ei "snapshot|applying snapshot|send snapshot"
+Если await на диске в районе 02:19 был в десятках миллисекунд и выше — это корень.
+
+2. CPU и общая нагрузка на ноду
+bash
+# Что ещё работало в это время на vsfabkprocdbn2
+sudo journalctl -u postgresql-17 --since "2026-12-11 02:18:00" --until "2026-12-11 02:22:00"
+sudo journalctl -u patroni --since "2026-12-11 02:18:00" --until "2026-12-11 02:22:00"
+
+# Нагрузка (если сохранилась в мониторинге — посмотреть графики CPU/load/disk на 02:19)
+3. Состояние etcd-кластера сейчас
+bash
+etcdctl endpoint health --cluster
+etcdctl endpoint status --cluster -w table
+etcdctl member list -w table
+Смотрите:
+
+RAFT INDEX и RAFT APPLIED INDEX — должны совпадать;
+
+DB SIZE vs DB SIZE IN USE — большой разрыв означает, что пора делать defrag;
+
+LEADER — стабилен ли;
+
+IS LEARNER — нет ли отстающих.
+
+4. Логи etcd на всех трёх нодах за 02:18–02:22
+У вас уже есть vsfabkprocdbn1 и vsfabkprocdbn2. Нужна ещё третья (вероятно, vsfabkprocdbn3). Ищите те же apply request took too long, failed to revoke lease, linearizableReadLoop, leader changed, lost leader, raft: dropped.
+
+Если все три показывают apply request took too long — это общая проблема (сеть/хранилище/гипервизор). Если только одна — проблема в конкретной ноде.
+
+5. Сеть до etcd-нод
+bash
+ping -c 20 10.230.88.164
+ping -c 20 10.230.88.165
+ping -c 20 10.230.88.166
+Потери/задержки в районе 02:19 (если есть исторический мониторинг — посмотреть графики).
+
+Рекомендации
+Не перезапускайте etcd/Patroni — кластер уже восстановился, инцидент закрыт. Перезапуск сейчас — лишний риск.
+
+Устраните корневую причину — деградацию I/O/CPU/сети у etcd. Без этого apply request took too long повторится при следующей нагрузке.
+
+Проверьте defrag: если DB SIZE сильно больше DB SIZE IN USE, сделайте дефрагментацию по одной ноде:
+
+bash
+etcdctl defrag --endpoints=http://10.230.88.164:2379
+# подождать, потом следующую
+Делать по одной ноде, не все сразу.
+
+Проверьте настройки etcd (/etc/etcd/etcd.conf):
+
+--heartbeat-interval (по умолчанию 100 мс);
+
+--election-timeout (по умолчанию 1000 мс);
+
+--snapshot-count (по умолчанию 10000);
+
+--quota-backend-bytes (по умолчанию 2 ГБ).
+Если нагрузка высокая и диск медленный — увеличение heartbeat-interval/election-timeout может снизить чувствительность к кратковременным задержкам, но не заменяет исправление диска.
+
+Мониторинг etcd: обязательно настройте алерты на:
+
+etcd_server_apply_duration_seconds (p99 > 100 мс);
+
+etcd_disk_wal_fsync_duration_seconds (p99 > 10 мс);
+
+etcd_server_leader_changes_seen_total;
+
+etcd_mvcc_db_total_size_in_bytes vs etcd_mvcc_db_total_size_in_use_in_bytes.
+
+Проверьте patroni.yml: при необходимости можно увеличить etcd3.retry_timeout (сейчас у вас ~3.3 с — это retry_timeout / 3 или около). Но это смягчит симптом, а не устранит причину. Если etcd «тормозит» на 20 с, никакой retry_timeout не спасёт — Patroni всё равно демотируется, чтобы не допустить split-brain.
+
+💎 Итог
+Корневая причина инцидента 02:19 — деградация etcd: apply request took too long 21.2 с и 6.8 с (вместо 100 мс), lag по appliedIndex 6.8 с.
+
+Patroni отработал корректно: не смог подтвердить lock за 3.3 с, демотировал себя, после восстановления etcd вернул лидерство, потому что session lock не истёк.
+
+Последствия: краткий перезапуск PostgreSQL (postmaster pid=1410280) и возможные обрывы клиентских соединений в окне 02:19:26–02:19:38. Данные не потеряны, split-brain не было.
+
+Что делать: проверить диск/fsync, CPU, сеть и логи etcd на всех трёх нодах. Вероятная причина — медленный диск или общий ресурс (хранилище/гипервизор), влияющий на все etcd-ноды одновременно.
+
+Если пришлёте etcdctl endpoint status --cluster -w table, iostat -xz 1 5 (или графики мониторинга на 02:19) и логи третьей etcd-ноды — можно будет точнее локализовать, диск это, CPU или сеть.
+
 
 
 
