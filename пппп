@@ -1,4 +1,34 @@
 
+С vsfabkprocdbn1
+Откуда	Куда	Время ошибки	Таймаут	Начало попытки
+vsfabkprocdbn1 (Patroni)	10.230.88.164:2379	02:19:19,932	3,333 с	~02:19:16,599
+vsfabkprocdbn1 (Patroni)	10.230.88.166:2379	02:19:23,296	3,325 с	~02:19:19,971
+vsfabkprocdbn1 (Patroni)	10.230.88.165:2379	02:19:26,631	3,333 с	~02:19:23,298
+С vsfabkprocdbn2
+Откуда	Куда	Время ошибки	Таймаут	Начало попытки
+vsfabkprocdbn2 (Patroni)	10.230.88.164:2379	02:19:10,026	3,333 с	~02:19:06,693
+vsfabkprocdbn2 (Patroni)	10.230.88.166:2379	02:19:13,364	3,333 с	~02:19:10,031
+vsfabkprocdbn2 (Patroni)	10.230.88.165:2379	02:19:16,702	3,333 с	~02:19:13,369
+vsfabkprocdbn2 (Patroni)	10.230.88.164:2379	02:19:20,172	3,332 с	~02:19:16,840
+vsfabkprocdbn2 (Patroni)	10.230.88.165:2379	02:19:23,510	3,333 с	~02:19:20,177
+vsfabkprocdbn2 (Patroni)	10.230.88.166:2379	02:19:26,847	3,333 с	~02:19:23,514
+Итоговое окно
+Начало недоступности: около 02:19:06,69 — первая неудачная попытка с vsfabkprocdbn2 к 10.230.88.164:2379.
+
+Последний таймаут: 02:19:26,847 — с vsfabkprocdbn2 к 10.230.88.166:2379.
+
+Восстановление etcd: около 02:19:27,858 — на vsfabkprocdbn2 зафиксировано завершение apply request и linearizableReadLoop.
+
+Важное уточнение
+Это была не ошибка connection refused, а таймаут ожидания ответа (ReadTimeoutError). То есть TCP-соединение, вероятно, устанавливалось, но etcd не успевал ответить за ~3,33 с. При этом на самом vsfabkprocdbn2 etcd фиксировал внутреннюю деградацию: apply request took too long — 21,2 с и 6,8 с вместо 100 мс.
+
+Кратко: недоступность была от Patroni на vsfabkprocdbn1 и vsfabkprocdbn2 ко всем трём etcd-эндпоинтам 10.230.88.164, 10.230.88.165, 10.230.88.166 на порт 2379, примерно 02:19:06,69–02:19:26,85, с восстановлением около 02:19:27,858.
+
+
+
+
+
+
 Dec 11 02:19:23 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:23.727+0300","caller":"etcdserver/server.go:1138","msg":"failed to revoke lease","lease-id":"5567a1e3885c9170","error":"etcdserver: request timed out"}
 Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:27.858+0300","caller":"etcdserver/util.go:166","msg":"apply request took too long","took":"21.215258704s","expected-duration":"100ms","prefix":"","request":"header:<ID:6154065414442996644 > put:<key:\"/db/bp/status\" value_size:195 >","response":"size:7"}
 Dec 11 02:19:27 vsfabkprocdbn2.moscow.alfaintra.net etcd[1506]: {"level":"warn","ts":"2026-12-11T02:19:27.858+0300","caller":"etcdserver/util.go:123","msg":"failed to apply request","took":"25.688µs","request":"header:<ID:16860529103838167840 > lease_revoke:<id:5567a1e3885c9170>","response":"size:30","error":"lease not found"}
