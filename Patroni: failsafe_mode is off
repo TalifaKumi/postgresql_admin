@@ -1,0 +1,25 @@
+Patroni: failsafe_mode is off
+Создана пользователем Женодарова Татьяна Андреевна. Последнее обновление: 26.10.2026  Время чтения: 1 мин.
+Patroni failsafe_mode: off
+
+Что проверяет
+
+
+Срабатывает, если в конфигурации Patroni отключен или отсутствует параметр failsafe_mode
+
+Что делать - проверить, включён ли failsafe_mode
+
+
+Зайти на любой узел кластера и выполнить команду из-под postgres: patronictl show-config | grep ^failsafe_mode
+
+Если вывод пустой или показывает failsafe_mode: false — режим выключен
+
+Если показывает failsafe_mode: true — режим включен. 
+Как устранить проблему - включить failsafe_mode в глобальной конфигурации кластера
+
+
+Если вывод пустой или показывает failsafe_mode: false, включить failsafe_mode:
+
+patronictl edit-config --set failsafe_mode=on
+
+Применение параметра НЕ требует рестарта
