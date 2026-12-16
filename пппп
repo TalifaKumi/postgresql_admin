@@ -3,6 +3,11 @@ Errors during downloading metadata for repository 'postgres17':
 Error: Failed to download metadata for repo 'postgres17': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried
 [root@vsfabkprocdbn2 pgsupport]# sudo yum versionlock add postgresql17-contrib-17.5-3PGDG.rhel8
 
+/etc/yum.repos.d/postgres17.repo) и добавьте в секцию [postgres17] строку:
+
+ini
+sslverify=0
+
 
 
 
